@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: village-one-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: village-one-backend
+  template:
+    metadata:
+      labels:
+        app: village-one-backend
+    spec:
+      containers:
+        - name: backend
+          image: village-one/backend:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: village-one-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: village-one-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: village-one-frontend
+  template:
+    metadata:
+      labels:
+        app: village-one-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: village-one/frontend:latest
+          ports:
+            - containerPort: 80
